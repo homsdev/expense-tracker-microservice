@@ -26,6 +26,8 @@ public class Transaction {
 
     private String accountId;
 
+    private LocalDateTime operationDate;
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;

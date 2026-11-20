@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -38,7 +39,7 @@ public class TransactionController {
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(type = "object"),
                     examples = @ExampleObject(value = GlobalExceptionHandler.CATEGORY_NOT_FOUND_ON_TRANSACTION_EXAMPLE)))
-    public TransactionResponse createTransaction(@RequestBody CreateTransactionRequest request) {
+    public TransactionResponse createTransaction(@Valid @RequestBody CreateTransactionRequest request) {
         return transactionService.createTransaction(request);
     }
 

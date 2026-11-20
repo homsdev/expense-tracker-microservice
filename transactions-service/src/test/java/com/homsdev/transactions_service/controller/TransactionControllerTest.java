@@ -7,12 +7,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -33,6 +35,18 @@ class TransactionControllerTest {
     // @EnableJpaAuditing on the application class needs this bean; no database is used here
     @MockitoBean(name = "jpaMappingContext")
     private JpaMetamodelMappingContext jpaMappingContext;
+
+    @Test
+    void createTransactionReturnsBadRequestWhenRequiredFieldsMissing() throws Exception {
+        mockMvc.perform(post("/api/v1/transaction")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"Weekly groceries\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation error"))
+                .andExpect(jsonPath("$.errors.type").exists())
+                .andExpect(jsonPath("$.errors.amount").exists());
+        verify(transactionService, never()).createTransaction(any());
+    }
 
     @Test
     void getAllTransactionsReturnsOk() throws Exception {
@@ -75,7 +89,7 @@ class TransactionControllerTest {
 
         mockMvc.perform(post("/api/v1/transaction")
                         .contentType("application/json")
-                        .content("{\"type\":\"EXPENSE\",\"amount\":25.50,\"accountId\":\"acc-1\",\"categoryId\":\"cat-1\"}"))
+                        .content("{\"type\":\"EXPENSE\",\"amount\":25.50,\"operationDate\":\"2026-11-19T23:35:00\",\"accountId\":\"acc-1\",\"categoryId\":\"cat-1\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value("tx-1"));
     }

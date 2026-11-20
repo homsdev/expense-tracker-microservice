@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -23,6 +24,8 @@ public class TransactionResponse {
     private String currency;
     @Schema(description = "Transaction amount with its decimal places", example = "25.50")
     private BigDecimal amount;
+    @Schema(description = "Date and time when the operation happened", example = "2026-11-19T23:35:00")
+    private LocalDateTime operationDate;
     @Schema(description = "Category the transaction belongs to")
     private CategoryResponse category;
 }
