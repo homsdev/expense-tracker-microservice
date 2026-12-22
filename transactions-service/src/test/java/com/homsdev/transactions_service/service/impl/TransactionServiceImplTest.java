@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -145,6 +146,20 @@ class TransactionServiceImplTest {
         when(transactionMapper.toTransactionResponse(second)).thenReturn(secondResponse);
 
         assertThat(transactionService.getAllTransactions()).containsExactly(firstResponse, secondResponse);
+    }
+
+    @Test
+    void getTransactionsByMonthYearAndAccountQueriesFirstToLastDayOfMonth() {
+        Transaction found = new Transaction();
+        TransactionResponse response = new TransactionResponse();
+
+        when(transactionRepository.findByAccountIdAndOperationDateGreaterThanEqualAndOperationDateLessThan(
+                "acc-1", LocalDateTime.of(2026, 2, 1, 0, 0), LocalDateTime.of(2026, 3, 1, 0, 0)))
+                .thenReturn(List.of(found));
+        when(transactionMapper.toTransactionResponse(found)).thenReturn(response);
+
+        assertThat(transactionService.getTransactionsByMonthYearAndAccount(2, 2026, "acc-1"))
+                .containsExactly(response);
     }
 
     @Test

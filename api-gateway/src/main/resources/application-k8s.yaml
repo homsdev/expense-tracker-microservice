@@ -4,16 +4,28 @@ spring:
       enabled: false
     discovery:
       enabled: false
-    gateway:
-      routes:
-        - id: account-service
-          uri: http://account-service:8081
-          predicates:
-            - Path=/api/v1/accounts/**
-        - id: transaction-service
-          uri: http://transaction-service:8082
-          predicates:
-            - Path=/api/v1/transaction/**
-            - Path=/api/v1/category/**
+    # Routes moved to K8sGatewayConfig (profile k8s). Kept here for reference only:
+    # gateway:
+    #   routes:
+    #     - id: account-service
+    #       uri: http://account-service:8081
+    #       predicates:
+    #         - Path=/api/v1/accounts/**
+    #     - id: account-service-docs
+    #       uri: http://account-service:8081
+    #       predicates:
+    #         - Path=/api/v1/api-docs/accounts
+    #       filters:
+    #         - RewritePath=/api/v1/api-docs/accounts,/v3/api-docs
+    #     - id: transaction-service
+    #       uri: http://transaction-service:8082
+    #       predicates:
+    #         - Path=/api/v1/transaction/**,/api/v1/category/**
+    #     - id: transaction-service-docs
+    #       uri: http://transaction-service:8082
+    #       predicates:
+    #         - Path=/api/v1/api-docs/transactions
+    #       filters:
+    #         - RewritePath=/api/v1/api-docs/transactions,/v3/api-docs
   rabbitmq:
     host: rabbitmq

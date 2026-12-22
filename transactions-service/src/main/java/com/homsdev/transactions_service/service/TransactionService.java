@@ -13,6 +13,8 @@ public interface TransactionService {
 
     List<TransactionResponse> getAllTransactions();
 
+    List<TransactionResponse> getTransactionsByMonthYearAndAccount(int month, int year, String accountId);
+
     TransactionResponse updateTransaction(String id, CreateTransactionRequest request);
 
     void deleteTransaction(String id);

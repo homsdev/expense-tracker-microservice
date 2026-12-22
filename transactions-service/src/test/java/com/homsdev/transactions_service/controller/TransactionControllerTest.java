@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -57,6 +58,30 @@ class TransactionControllerTest {
         mockMvc.perform(get("/api/v1/transaction"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value("tx-1"));
+    }
+
+    @Test
+    void getTransactionsByMonthYearAndAccountReturnsOk() throws Exception {
+        TransactionResponse response = new TransactionResponse();
+        response.setId("tx-1");
+        when(transactionService.getTransactionsByMonthYearAndAccount(2, 2026, "acc-1")).thenReturn(List.of(response));
+
+        mockMvc.perform(get("/api/v1/transaction/filter")
+                        .param("month", "2")
+                        .param("year", "2026")
+                        .param("accountId", "acc-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("tx-1"));
+    }
+
+    @Test
+    void getTransactionsByMonthYearAndAccountReturnsBadRequestForInvalidMonth() throws Exception {
+        mockMvc.perform(get("/api/v1/transaction/filter")
+                        .param("month", "13")
+                        .param("year", "2026")
+                        .param("accountId", "acc-1"))
+                .andExpect(status().isBadRequest());
+        verify(transactionService, never()).getTransactionsByMonthYearAndAccount(anyInt(), anyInt(), any());
     }
 
     @Test

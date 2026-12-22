@@ -18,6 +18,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -76,6 +78,20 @@ public class TransactionServiceImpl implements TransactionService {
         List<Transaction> all = transactionRepository.findAll();
 
         return all.stream().map(transactionMapper::toTransactionResponse).toList();
+    }
+
+    @Override
+    public List<TransactionResponse> getTransactionsByMonthYearAndAccount(int month, int year, String accountId) {
+        log.info("Executing getTransactionsByMonthYearAndAccount for account {} in {}-{}", accountId, year, month);
+
+        LocalDateTime start = YearMonth.of(year, month).atDay(1).atStartOfDay();
+        LocalDateTime end = start.plusMonths(1);
+
+        return transactionRepository
+                .findByAccountIdAndOperationDateGreaterThanEqualAndOperationDateLessThan(accountId, start, end)
+                .stream()
+                .map(transactionMapper::toTransactionResponse)
+                .toList();
     }
 
     @Override

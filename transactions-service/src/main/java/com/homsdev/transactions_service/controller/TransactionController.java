@@ -12,6 +12,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -50,6 +53,23 @@ public class TransactionController {
     @ApiResponse(responseCode = "200", description = "All transactions")
     public List<TransactionResponse> getAllTransactions() {
         return transactionService.getAllTransactions();
+    }
+
+    @GetMapping("/filter")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Filter transactions by month, year and account",
+            description = "Returns the transactions of one account whose operationDate falls in the given month. "
+                    + "Returns 400 when month is not between 1 and 12 or a parameter is missing.")
+    @ApiResponse(responseCode = "200", description = "Matching transactions. The list is empty when none exist.")
+    @ApiResponse(responseCode = "400", description = "Invalid or missing month, year or accountId")
+    public List<TransactionResponse> getTransactionsByMonthYearAndAccount(
+            @Parameter(description = "Month number (1-12)", example = "2")
+            @RequestParam @Min(1) @Max(12) int month,
+            @Parameter(description = "Four-digit year", example = "2026")
+            @RequestParam @Min(1) int year,
+            @Parameter(description = "Account id", example = "acc-1")
+            @RequestParam @NotBlank String accountId) {
+        return transactionService.getTransactionsByMonthYearAndAccount(month, year, accountId);
     }
 
     @GetMapping("/{id}")
