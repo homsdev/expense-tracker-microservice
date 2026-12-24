@@ -1,0 +1,4 @@
+INSERT INTO account (id, name, currency, balance, creation_date, last_modified_date)
+VALUES
+    ('00000000-0000-0000-0000-000000000001', 'Checking Account', 'USD', 1500.00, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('00000000-0000-0000-0000-000000000002', 'Savings Account', 'USD', 5000.00, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
