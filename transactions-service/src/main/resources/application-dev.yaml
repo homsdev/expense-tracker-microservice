@@ -24,7 +24,7 @@ spring:
       mode: always
       data-locations: classpath:/db/data-dev.sql
 server:
-  port: 8081
+  port: 8082
 eureka:
   instance:
     instance-id: ${spring.application.name}:${random.uuid}

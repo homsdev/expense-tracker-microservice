@@ -1,30 +1,51 @@
 # Expense Tracker Microservices
 
-## Local Compose infrastructure
+## Development Compose
 
-The Compose stack runs the API gateway, Eureka discovery server, and RabbitMQ.
-The account and transaction services remain IDE-run applications.
+The default Compose file starts the development infrastructure:
 
-Start the infrastructure from the repository root:
-
-```text
+```bash
 docker compose up --build
 ```
 
-Run the IDE services with their normal configuration:
+This starts the API gateway, Eureka discovery server, and RabbitMQ. The
+account and transaction services can be run from the IDE using their normal
+development configuration.
 
-* `account-service`: port `8082`, PostgreSQL at `localhost:5433`, RabbitMQ at
-  `localhost:5672`
-* `transactions-service`: port `8081`, PostgreSQL at `localhost:5432`,
-  RabbitMQ at `localhost:5672`
+Stop the development stack with:
 
-Both IDE services register with Eureka at `http://localhost:8761/eureka/`.
-The Compose gateway uses the `compose` profile and forwards requests from
-`http://localhost:9000` to the IDE services through
-`host.docker.internal`.
+```bash
+docker compose down
+```
 
-RabbitMQ management is available at `http://localhost:15672` with the local
-development credentials `guest` / `guest`.
+## Production Compose
 
-Stop the stack with `docker compose down`. Add `-v` only when the local
-RabbitMQ data volume should also be removed.
+The production Compose file starts the complete application stack, including
+the API gateway, Eureka, account service, transaction service, PostgreSQL
+databases, and RabbitMQ:
+
+```bash
+export POSTGRES_USER=expense_tracker
+export POSTGRES_PASSWORD=change-this-password
+export RABBITMQ_DEFAULT_USER=expense_tracker
+export RABBITMQ_DEFAULT_PASS=change-this-password
+
+docker compose -f docker-compose.prod.yml up --build -d
+```
+
+The public API is available at `http://localhost:9000`. Production database
+and RabbitMQ data are stored in named Docker volumes.
+
+View production logs with:
+
+```bash
+docker compose -f docker-compose.prod.yml logs -f
+```
+
+Stop the production stack with:
+
+```bash
+docker compose -f docker-compose.prod.yml down
+```
+
+Add `-v` when the persisted production data should also be removed.

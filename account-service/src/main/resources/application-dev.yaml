@@ -21,7 +21,7 @@ spring:
     config:
       enabled: false
 server:
-  port: 8082
+  port: 8081
 eureka:
   instance:
     instance-id: ${spring.application.name}:${random.uuid}

@@ -49,3 +49,12 @@ Content-Type: application/json
   "accountId": "invalid-id",
   "categoryId": "{{categoryId}}"
 }
+
+### Summary - Expenses by category (account, month and year)
+GET http://localhost:{{port}}/api/v1/transaction/summaries/category?account={{accountId}}&month=12&year=2026
+
+### Summary - Expenses by category(account and year)
+GET http://localhost:{{port}}/api/v1/transaction/summaries/category?account={{accountId}}&year=2026
+
+### Summary - Expenses by category (account only, current month)
+GET http://localhost:{{port}}/api/v1/transaction/summaries/category?account={{accountId}}

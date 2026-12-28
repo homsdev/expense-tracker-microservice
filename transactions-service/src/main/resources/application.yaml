@@ -8,17 +8,25 @@ spring:
     config:
       enabled: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/transaction-db
-    username: postgres
-    password: postgres
+    url: jdbc:h2:mem:transaction-db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
   jpa:
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: update
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:/db/data-dev.sql
+account-service:
+  url: ${ACCOUNT_SERVICE_URL:http://localhost:8081}
 server:
-  port: 8081
+  port: 8082
 eureka:
   instance:
     instance-id: ${spring.application.name}:${random.uuid}

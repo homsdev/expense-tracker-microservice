@@ -1,0 +1,37 @@
+spring:
+  threads:
+    virtual:
+      enabled: true
+  application:
+    name: transaction-service
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:postgresql://transaction-db:5432/transaction-db
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+  rabbitmq:
+    host: rabbitmq
+    username: ${RABBITMQ_DEFAULT_USER}
+    password: ${RABBITMQ_DEFAULT_PASS}
+
+account-service:
+  url: http://account-service:8081
+
+server:
+  port: 8082
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:${random.uuid}
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: http://eureka-discovery:8761/eureka/

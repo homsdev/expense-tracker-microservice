@@ -15,18 +15,18 @@ public class ComposeGatewayConfig {
         return builder.routes()
                 .route("account-service", r -> r
                         .path("/api/v1/accounts/**")
-                        .uri("http://host.docker.internal:8082"))
+                        .uri("http://host.docker.internal:8081"))
                 .route("account-service-docs", r -> r
                         .path("/api/v1/api-docs/accounts")
                         .filters(f -> f.rewritePath("/api/v1/api-docs/accounts", "/v3/api-docs"))
-                        .uri("http://host.docker.internal:8082"))
+                        .uri("http://host.docker.internal:8081"))
                 .route("transaction-service", r -> r
                         .path("/api/v1/transaction/**", "/api/v1/category/**")
-                        .uri("http://host.docker.internal:8081"))
+                        .uri("http://host.docker.internal:8082"))
                 .route("transaction-service-docs", r -> r
                         .path("/api/v1/api-docs/transactions")
                         .filters(f -> f.rewritePath("/api/v1/api-docs/transactions", "/v3/api-docs"))
-                        .uri("http://host.docker.internal:8081"))
+                        .uri("http://host.docker.internal:8082"))
                 .build();
     }
 }

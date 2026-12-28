@@ -1,0 +1,129 @@
+services:
+  eureka-discovery:
+    build:
+      context: ./discovery-server
+    image: expense-tracker/eureka-discovery:prod
+    restart: unless-stopped
+    networks:
+      - expense-tracker
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    image: expense-tracker/api-gateway:prod
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,k8s
+    depends_on:
+      eureka-discovery:
+        condition: service_started
+      account-service:
+        condition: service_started
+      transaction-service:
+        condition: service_started
+    ports:
+      - "9000:9000"
+    restart: unless-stopped
+    networks:
+      - expense-tracker
+
+  account-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: account-db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - account-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d account-db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - expense-tracker
+
+  transaction-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: transaction-db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - transaction-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d transaction-db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - expense-tracker
+
+  account-service:
+    build:
+      context: ./account-service
+    image: expense-tracker/account-service:prod
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-expense-tracker}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-change-me}
+    depends_on:
+      account-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-discovery:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - expense-tracker
+
+  transaction-service:
+    build:
+      context: ./transactions-service
+    image: expense-tracker/transaction-service:prod
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-expense-tracker}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-change-me}
+    depends_on:
+      transaction-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      account-service:
+        condition: service_started
+      eureka-discovery:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - expense-tracker
+
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-expense-tracker}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-change-me}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - expense-tracker
+
+volumes:
+  account-db-data:
+  transaction-db-data:
+  rabbitmq-data:
+
+networks:
+  expense-tracker:
